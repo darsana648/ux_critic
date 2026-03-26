@@ -1,154 +1,148 @@
 import streamlit as st
+import time
+
+st.set_page_config(page_title="AI UX Critic", layout="wide")
 
 # -----------------------------
-# Streamlit Page Config
+# Tailwind CDN
 # -----------------------------
-st.set_page_config(
-    page_title="AI Website UX Critic",
-    page_icon="",
-    layout="wide"
-)
+st.markdown("""
+<script src="https://cdn.tailwindcss.com"></script>
+""", unsafe_allow_html=True)
 
 # -----------------------------
-# UI: Title & Description
+# HEADER
 # -----------------------------
-st.markdown(
-    """
-    <div style='text-align: center;'>
-        <h1> AI Website UX Critic</h1>
-        <p>Paste your website idea and get actionable UX suggestions, pages, features, and functions!</p>
-    </div>
-    """,
-    unsafe_allow_html=True
-)
+st.markdown("""
+<div class="text-center mt-10">
+    <h1 class="text-4xl font-bold text-gray-900">AI Website UX Critic</h1>
+    <p class="text-gray-500 mt-2">Analyze your idea and get UX insights, structure, and features</p>
+</div>
+""", unsafe_allow_html=True)
 
 # -----------------------------
-# Input Area
+# INPUT
 # -----------------------------
-website_idea = st.text_area(
-    "Enter your website idea or description here:",
-    placeholder="E.g., I want to create a website that sells eco-friendly clothes."
-)
+website_idea = st.text_area("", placeholder="Describe your website idea...", height=150)
+
+analyze = st.button("Analyze UX")
 
 # -----------------------------
-# UX Analysis Button
+# FUNCTION: UX SCORE
 # -----------------------------
-if st.button("Analyze UX"):
+def calculate_score(text):
+    score = 50
+
+    if any(word in text for word in ["sell", "shop", "product"]):
+        score += 15
+    if "blog" in text:
+        score += 10
+    if any(word in text for word in ["customize", "personalize"]):
+        score += 10
+    if any(word in text for word in ["eco", "sustainable"]):
+        score += 5
+
+    return min(score, 100)
+
+# -----------------------------
+# MAIN LOGIC
+# -----------------------------
+if analyze:
     if not website_idea.strip():
-        st.warning("⚠️ Please enter a website idea!")
+        st.warning("Please enter a website idea")
     else:
         text = website_idea.lower()
+
+        # Loading effect
+        with st.spinner("Analyzing UX..."):
+            time.sleep(1.5)
 
         suggestions = []
         pages = []
         features = []
 
-        # --- Ecommerce / Selling ---
-        if any(word in text for word in ["sell", "shop", "store", "ecommerce", "e-commerce", "product", "marketplace"]):
+        # E-commerce
+        if any(word in text for word in ["sell", "shop", "store", "ecommerce", "e-commerce", "product"]):
             suggestions.extend([
-                " Simplify the checkout process and make it mobile-friendly.",
-                " Highlight featured products, discounts, and deals on the homepage.",
-                " Offer multiple payment options (cards, wallets, UPI, COD).",
-                " Clearly show shipping options, delivery times, and return policies.",
-                " Organize products by categories and filters for better navigation."
+                "Simplify checkout flow to reduce drop-offs",
+                "Highlight key products and offers on homepage",
+                "Ensure fast and mobile-friendly browsing",
+                "Provide transparent shipping and return policies",
+                "Use clear product categorization"
             ])
+
             pages.extend([
-                "Home", "Shop / Products", "Product Details", "Cart", "Checkout",
-                "Orders", "About Us", "Contact", "FAQ"
+                "Home", "Shop", "Product Details", "Cart",
+                "Checkout", "Orders", "Profile"
             ])
+
             features.extend([
-                "Search Products", "Filter / Sort", "Wishlist", "Add to Cart",
-                "Payment Gateway", "Order Tracking", "User Account", "Reviews / Ratings"
+                "Search", "Filters", "Wishlist",
+                "Add to Cart", "Secure Payment",
+                "Order Tracking", "Reviews"
             ])
 
-        # --- Blog / Content ---
-        if any(word in text for word in ["blog", "articles", "news", "content"]):
-            suggestions.extend([
-                " Organize your blog with categories and a search bar for easy navigation.",
-                " Add clear headings, summaries, and featured images for readability.",
-                " Include internal links to related articles for better engagement."
-            ])
-            pages.append("Blog / Articles")
-            features.extend([
-                "Category Filter", "Search Bar", "Comments Section",
-                "Related Articles", "Social Sharing Buttons"
-            ])
+        # Blog
+        if "blog" in text:
+            suggestions.append("Structure blog with categories and readable layout")
+            pages.append("Blog")
+            features.extend(["Search Articles", "Comments", "Related Posts"])
 
-        # --- Customization / Personalization ---
-        if any(word in text for word in ["customize", "personalize", "design", "build", "configure"]):
-            suggestions.extend([
-                " Include an interactive customization tool with live previews.",
-                " Allow users to save, share, or download their custom designs.",
-                " Make the customization workflow intuitive and responsive."
-            ])
-            pages.append("Customization / Design Tool")
-            features.extend([
-                "Live Preview", "Save Design", "Share Design", "Download Design", "Step-by-Step Configurator"
-            ])
+        # Customization
+        if any(word in text for word in ["customize", "personalize"]):
+            suggestions.append("Add real-time product customization preview")
+            pages.append("Customization Tool")
+            features.extend(["Live Preview", "Save Design"])
 
-        # --- Eco / Sustainable / Trust ---
-        if any(word in text for word in ["eco", "sustainable", "green", "organic", "environment"]):
-            suggestions.extend([
-                " Show eco-friendly certifications and sustainability badges.",
-                " Highlight environmental benefits and sustainable practices."
-            ])
-            pages.append("About / Sustainability")
-            features.extend([
-                "Eco Badges", "Sustainability Info", "Certifications", "Impact Stories"
-            ])
-
-        # --- Portfolio / Personal / SaaS ---
-        if any(word in text for word in ["portfolio", "personal", "saas", "service", "software"]):
-            suggestions.extend([
-                " Highlight your services or projects clearly on the homepage.",
-                " Add client testimonials and case studies to build credibility.",
-                " Include clear call-to-actions for demos or inquiries."
-            ])
-            pages.extend(["Home", "Portfolio / Projects", "Services", "Testimonials", "Contact"])
-            features.extend(["Contact Form", "Project Gallery", "Demo Scheduling", "Newsletter Signup"])
-
-        # --- Fallback if no keywords matched ---
+        # Fallback
         if not suggestions:
             suggestions = [
-                " Use a clean, simple homepage layout.",
-                " Ensure mobile responsiveness and fast loading.",
-                " Add clear navigation and call-to-action buttons.",
-                " Use readable fonts and high-quality images.",
-                " Include trust signals like testimonials or reviews."
+                "Use clear navigation and structure",
+                "Ensure mobile responsiveness",
+                "Use strong call-to-actions",
+                "Maintain consistent design system",
+                "Optimize loading speed"
             ]
             pages = ["Home", "About"]
-            features = ["Responsive Design", "Clear Navigation", "Call-to-Actions"]
+            features = ["Responsive UI", "Navigation Menu"]
 
         # -----------------------------
-        # Display UX Suggestions
+        # UX SCORE
         # -----------------------------
-        st.success(" UX Improvement Suggestions:")
-        for s in suggestions:
-            st.markdown(s)
+        score = calculate_score(text)
+
+        st.markdown(f"""
+        <div class="mt-8 p-6 bg-white shadow-lg rounded-xl text-center">
+            <h2 class="text-xl font-semibold">UX Score</h2>
+            <p class="text-4xl font-bold text-indigo-600 mt-2">{score}/100</p>
+        </div>
+        """, unsafe_allow_html=True)
 
         # -----------------------------
-        # Display Suggested Pages
+        # RESULTS (3 COLUMNS)
         # -----------------------------
-        st.info(" Suggested Pages for Your Website:")
-        for p in pages:
-            st.markdown(f"- {p}")
+        col1, col2, col3 = st.columns(3)
 
-        # -----------------------------
-        # Display Suggested Features / Functions
-        # -----------------------------
-        st.info(" Suggested Features / Functions:")
-        for f in features:
-            st.markdown(f"- {f}")
+        with col1:
+            st.markdown(f"""
+            <div class="bg-white shadow-lg rounded-xl p-6">
+                <h2 class="text-lg font-semibold mb-4">UX Suggestions</h2>
+                {"".join([f"<p class='text-gray-600 mb-2'>• {s}</p>" for s in suggestions])}
+            </div>
+            """, unsafe_allow_html=True)
 
-# -----------------------------
-# Footer
-# -----------------------------
-st.markdown(
-    """
-    <hr>
-    <p style='text-align: center; font-size:12px; color:gray;'>
-        Developed by You | Free Version
-    </p>
-    """,
-    unsafe_allow_html=True
-)
+        with col2:
+            st.markdown(f"""
+            <div class="bg-white shadow-lg rounded-xl p-6">
+                <h2 class="text-lg font-semibold mb-4">Suggested Pages</h2>
+                {"".join([f"<p class='text-gray-600 mb-2'>• {p}</p>" for p in pages])}
+            </div>
+            """, unsafe_allow_html=True)
+
+        with col3:
+            st.markdown(f"""
+            <div class="bg-white shadow-lg rounded-xl p-6">
+                <h2 class="text-lg font-semibold mb-4">Features</h2>
+                {"".join([f"<p class='text-gray-600 mb-2'>• {f}</p>" for f in features])}
+            </div>
+            """, unsafe_allow_html=True)
